@@ -1,0 +1,82 @@
+[
+  {
+    "keywords": [
+      "mar",
+      "onda",
+      "areia"
+    ],
+    "ground_truth_poem": "No orvalho\nda manhã\no céu inteiro\ncabe na folha."
+  },
+  {
+    "keywords": [
+      "silêncio",
+      "estrela",
+      "ferro"
+    ],
+    "ground_truth_poem": "A parede se ergue, muro sem curva.\nMas um musgo miúdo, verde e teimoso,\nNão segue a lei que o concreto urda.\nEle só existe, livre e jeitoso."
+  },
+  {
+    "keywords": [
+      "cidade",
+      "chuva",
+      "memória"
+    ],
+    "ground_truth_poem": "O auxílio dado, qual pegada na areia,\nLogo se apaga com a maré que vem.\nA gratidão, semente que não medreia,\nEsquece fácil quem lhe fez o bem."
+  },
+  {
+    "keywords": [
+      "amor",
+      "saudade",
+      "distância"
+    ],
+    "ground_truth_poem": "Minha alma te alcança,\nsem toque, sem voz,\nna muda distância\nque existe entre nós.\n\nÉ a espera que acalma,\no sonho que dura,\nna essência da alma,\neterna ternura."
+  },
+  {
+    "keywords": [
+      "noite",
+      "lua",
+      "sonho"
+    ],
+    "ground_truth_poem": "Noite funda.\nEstrelas mil.\nJanela aberta.\nO sono espera."
+  },
+  {
+    "keywords": [
+      "flor",
+      "tempo",
+      "beleza"
+    ],
+    "ground_truth_poem": "Não é o ardor fugaz que o amor consagra,\nNem o fulgor dos olhos que nos prende;\nMas a lembrança que na alma se integra,\nQuando a distância a prova nos estende.\nEntão a fé se mostra, e nunca rende."
+  },
+  {
+    "keywords": [
+      "vento",
+      "folha",
+      "outono"
+    ],
+    "ground_truth_poem": "Na fenda do asfalto\numa flor miúda\nbebe o sol inclemente\ne recusa secar."
+  },
+  {
+    "keywords": [
+      "fogo",
+      "cinzas",
+      "renascer"
+    ],
+    "ground_truth_poem": "Que importa a estrela que se apaga,\nSe a luz dela ainda mora no olhar?\nUm breve fogo que a escuridão traga,\nMas o assombro da beleza não se vai."
+  },
+  {
+    "keywords": [
+      "calor",
+      "intenso",
+      "cinzas"
+    ],
+    "ground_truth_poem": "No vidro embaçado,\no vulto se move.\nLá fora, a névoa fria,\num mundo sem eco."
+  },
+  {
+    "keywords": [
+      "peste",
+      "agoro",
+      "cura"
+    ],
+    "ground_truth_poem": "Fui chama acesa em noite escura,\nSerei a cinza que ainda queima.\nMinha voz, que a razão apura,\nNo chão da história, eco teima."
+  }
+]
