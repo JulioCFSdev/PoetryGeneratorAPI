@@ -6,7 +6,7 @@ from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
 from tools_mcp import search_inspiration_tool, calculate_metrics_tool
 
 # Configuração LLM
-GEMINI_API_KEY = "AIzaSyD8IlWdi4_WkryQ8dyx6blL7WdeurYJgUI" 
+GEMINI_API_KEY = "AIzaSyDcT6qJc5Wq3n6jM77fB5sA8aohVLARhPI" 
 llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=GEMINI_API_KEY, temperature=0.7)
 
 # --- 1. Definição do Estado do Workflow ---
