@@ -1,15 +1,23 @@
-from typing import TypedDict, List, Optional
+import os
+from typing import TypedDict, List
+from dotenv import load_dotenv
 from langgraph.graph import StateGraph, END
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
 from tools_mcp import search_inspiration_tool, calculate_metrics_tool
 
+# Carrega variáveis de ambiente
+load_dotenv()
+
 # Configuração LLM
-GEMINI_API_KEY = "AIzaSyDcT6qJc5Wq3n6jM77fB5sA8aohVLARhPI" 
+GEMINI_API_KEY = os.getenv("GOOGLE_API_KEY")
+if not GEMINI_API_KEY:
+    raise ValueError("Chave de API não encontrada no .env")
+
 llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=GEMINI_API_KEY, temperature=0.7)
 
-# --- 1. Definição do Estado do Workflow ---
+# --- 1. Definição do Estado ---
 class CardGameScores(TypedDict):
     aderencia: int
     coerencia: int
@@ -19,26 +27,28 @@ class CardGameScores(TypedDict):
     total: int
 
 class AgentState(TypedDict):
+    # Campos de Entrada/Saída comuns
     keywords: List[str]
     base_poem: str
     base_author: str
     generated_poem: str
-    metrics: dict # Métricas técnicas (BLEU/ROUGE) ainda úteis como dados extra
-    game_scores: CardGameScores # Novas pontuações do jogo
+    
+    # Campos exclusivos da Avaliação
+    metrics: dict 
+    game_scores: CardGameScores 
     critique_feedback: str
 
-# --- 2. Definição dos Agentes ---
+# --- 2. Nós (Agentes) ---
 
-# Nó 1: Pesquisador (Mantido igual, mas com a correção do dicionário)
 def researcher_node(state: AgentState):
     print("\n🕵️  [Agente Pesquisador] Buscando cartas de inspiração...")
+    # Correção: Passando dicionário
     result = search_inspiration_tool.invoke({"keywords": state["keywords"]})
     return {
         "base_poem": result["poema_base"],
         "base_author": result["autor"]
     }
 
-# Nó 2: Escritor (Simplificado, sem feedback de loop)
 def writer_node(state: AgentState):
     print(f"\n✍️  [Agente Escritor] Criando a carta...")
     
@@ -63,17 +73,15 @@ def writer_node(state: AgentState):
     
     return {"generated_poem": poem}
 
-# Nó 3: Crítico (TOTALMENTE NOVO - Juiz do Jogo)
 def critic_node(state: AgentState):
     print("\n⚖️  [Agente Juiz] Calculando atributos da carta...")
     
-    # 1. Calcula métricas técnicas (apenas para log/desempate técnico)
+    # Precisa de base_poem e generated_poem no state
     metrics = calculate_metrics_tool.invoke({
         "reference": state["base_poem"],
         "candidate": state["generated_poem"]
     })
     
-    # 2. Avaliação baseada nas 5 Categorias do Jogo
     template = """Você é o Juiz Oficial do Jogo de Cartas Poético.
     Avalie o poema gerado com base nas palavras-chave originais e atribua notas de 0 a 10 para cada atributo.
     
@@ -81,13 +89,13 @@ def critic_node(state: AgentState):
     Poema Gerado: "{generated_poem}"
     
     Categorias de Avaliação:
-    1. Aderência ao Prompt: O poema tem relação clara com as palavras de entrada?
-    2. Coerência e Clareza: O texto flui naturalmente e faz sentido?
-    3. Criatividade e Originalidade: Transforma poucas palavras em algo novo?
-    4. Qualidade Estética: Ritmo, sonoridade e beleza.
-    5. Emoção ou Imagética: Desperta sentimento ou visualização?
+    1. Aderência ao Prompt
+    2. Coerência e Clareza
+    3. Criatividade e Originalidade
+    4. Qualidade Estética
+    5. Emoção ou Imagética
     
-    Saída OBRIGATÓRIA: Um JSON com os campos: 'aderencia', 'coerencia', 'criatividade', 'estetica', 'emocao' (todos inteiros 0-10) e um campo 'comentario_juiz' (string curta).
+    Saída OBRIGATÓRIA: Um JSON com os campos: 'aderencia', 'coerencia', 'criatividade', 'estetica', 'emocao' (inteiros 0-10) e 'comentario_juiz' (string).
     """
     
     parser = JsonOutputParser()
@@ -106,7 +114,7 @@ def critic_node(state: AgentState):
             "estetica": review.get("estetica", 0),
             "emocao": review.get("emocao", 0),
         }
-        scores["total"] = sum(scores.values()) # Total de 0 a 50
+        scores["total"] = sum(scores.values())
         feedback = review.get("comentario_juiz", "Sem comentários.")
         
     except Exception as e:
@@ -120,19 +128,21 @@ def critic_node(state: AgentState):
         "metrics": metrics
     }
 
-# --- 3. Construção do Grafo (Workflow Linear) ---
+# --- 3. Construção dos Grafos Separados ---
 
-workflow = StateGraph(AgentState)
+# WORKFLOW 1: GERAÇÃO (Pesquisador -> Escritor)
+wf_gen = StateGraph(AgentState)
+wf_gen.add_node("researcher", researcher_node)
+wf_gen.add_node("writer", writer_node)
+wf_gen.set_entry_point("researcher")
+wf_gen.add_edge("researcher", "writer")
+wf_gen.add_edge("writer", END)
+app_generation = wf_gen.compile()
 
-# Adiciona Nós
-workflow.add_node("researcher", researcher_node)
-workflow.add_node("writer", writer_node)
-workflow.add_node("critic", critic_node)
-
-# Define Arestas (Fluxo Direto: Pesquisa -> Escreve -> Avalia -> Fim)
-workflow.set_entry_point("researcher")
-workflow.add_edge("researcher", "writer")
-workflow.add_edge("writer", "critic")
-workflow.add_edge("critic", END) # Sem loop de repetição
-
-app_workflow = workflow.compile()
+# WORKFLOW 2: AVALIAÇÃO (Apenas Crítico)
+# Este workflow assume que o estado já vem preenchido com o poema gerado e a base
+wf_eval = StateGraph(AgentState)
+wf_eval.add_node("critic", critic_node)
+wf_eval.set_entry_point("critic")
+wf_eval.add_edge("critic", END)
+app_evaluation = wf_eval.compile()

@@ -5,7 +5,7 @@ from graph_workflow import app_workflow # Importa seu workflow atual
 # Lista de palavras para gerar variedade
 vocabulario = [
     "mar", "saudade", "tempo", "amor", "morte", "vida", "lua", "sol",
-    "guerra", "paz", "esperança", "olhos", "vento", "fogo", "pedra",
+    "guerra", "4564yttffghaz", "esperança", "olhos", "vento", "fogo", "pedra",
     "flor", "sonho", "noite", "dia", "caminho", "destino", "alma"
 ]
 
